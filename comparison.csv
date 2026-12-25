@@ -1,0 +1,5 @@
+model,cv_roc_auc,std,params
+logreg,0.8789863052735681,0.0442634016061616,"{'model__C': 0.01, 'prep__num__scale': RobustScaler()}"
+random_forest,0.8763496405230823,0.046778377635990596,"{'model__max_depth': 5, 'model__min_samples_leaf': 1, 'model__n_estimators': 500, 'prep__num__scale': RobustScaler()}"
+grad_boost,0.8714654852324231,0.04531800671545254,"{'model__learning_rate': 0.03, 'model__max_depth': 2, 'model__n_estimators': 200, 'prep__num__scale': StandardScaler()}"
+baseline,0.5,0.0,{'prep__num__scale': StandardScaler()}

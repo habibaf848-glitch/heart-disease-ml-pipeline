@@ -1,0 +1,15 @@
+accuracy: 0.804
+f1: 0.832
+roc_auc: 0.890
+
+              precision    recall  f1-score   support
+
+           0       0.82      0.72      0.77        82
+           1       0.79      0.87      0.83       102
+
+    accuracy                           0.80       184
+   macro avg       0.81      0.80      0.80       184
+weighted avg       0.81      0.80      0.80       184
+
+female: n=35, recall=0.625
+male: n=149, recall=0.894

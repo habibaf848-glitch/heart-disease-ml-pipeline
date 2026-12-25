@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Disease Risk Classifier</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px;
+    }
+    .card {
+      max-width: 740px;
+      margin: 0 auto;
+      background: #1e293b;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.6rem;
+    }
+    .subtitle {
+      color: #94a3b8;
+      margin: 0 0 24px 0;
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    input, select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    button {
+      margin-top: 22px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      display: none;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .high {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
+    .low {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid #22c55e;
+      color: #86efac;
+    }
+    .disclaimer {
+      margin-top: 18px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Heart Disease Risk Classifier</h1>
+    <p class="subtitle">
+      End-to-end scikit-learn Pipeline (RobustScaler + OneHotEncoder + Logistic Regression)
+    </p>
+
+    <form id="predictForm">
+      <div class="grid">
+        <label>
+          Age (years)
+          <input type="number" id="age" value="54" />
+        </label>
+
+        <label>
+          Sex
+          <select id="sex">
+            <option value="1">1 - Male</option>
+            <option value="0">0 - Female</option>
+          </select>
+        </label>
+
+        <label>
+          Chest Pain Type (cp)
+          <select id="cp">
+            <option value="1">1 - Typical Angina</option>
+            <option value="2">2 - Atypical Angina</option>
+            <option value="3">3 - Non-anginal Pain</option>
+            <option value="4" selected>4 - Asymptomatic</option>
+          </select>
+        </label>
+
+        <label>
+          Resting Blood Pressure (trestbps)
+          <input type="number" id="trestbps" value="130" />
+        </label>
+
+        <label>
+          Serum Cholesterol (chol)
+          <input type="number" id="chol" value="240" />
+        </label>
+
+        <label>
+          Fasting Blood Sugar &gt; 120 mg/dl (fbs)
+          <select id="fbs">
+            <option value="0" selected>0 - False</option>
+            <option value="1">1 - True</option>
+          </select>
+        </label>
+
+        <label>
+          Resting ECG (restecg)
+          <select id="restecg">
+            <option value="0" selected>0 - Normal</option>
+            <option value="1">1 - ST-T Wave Abnormality</option>
+            <option value="2">2 - Left Ventricular Hypertrophy</option>
+          </select>
+        </label>
+
+        <label>
+          Max Heart Rate Achieved (thalach)
+          <input type="number" id="thalach" value="145" />
+        </label>
+
+        <label>
+          Exercise-Induced Angina (exang)
+          <select id="exang">
+            <option value="0" selected>0 - No</option>
+            <option value="1">1 - Yes</option>
+          </select>
+        </label>
+
+        <label>
+          ST Depression (oldpeak)
+          <input type="number" step="0.1" id="oldpeak" value="1.0" />
+        </label>
+
+        <label>
+          Slope of Peak Exercise ST (slope)
+          <select id="slope">
+            <option value="1">1 - Upsloping</option>
+            <option value="2" selected>2 - Flat</option>
+            <option value="3">3 - Downsloping</option>
+          </select>
+        </label>
+
+        <label>
+          Major Vessels Colored (ca: 0–3)
+          <input type="number" min="0" max="3" id="ca" value="0" />
+        </label>
+
+        <label>
+          Thalassemia (thal)
+          <select id="thal">
+            <option value="3" selected>3 - Normal</option>
+            <option value="6">6 - Fixed Defect</option>
+            <option value="7">7 - Reversible Defect</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="submit">Predict Heart Disease Risk</button>
+    </form>
+
+    <div id="resultBox" class="result"></div>
+
+    <p class="disclaimer">
+      Educational ML project trained on the UCI Heart Disease dataset. Not intended for medical diagnosis.
+    </p>
+  </div>
+
+  <script>
+    let params = null;
+
+    fetch("model_params.json")
+      .then((res) => res.json())
+      .then((data) => {
+        params = data;
+      })
+      .catch((err) => {
+        console.error("Failed to load model_params.json:", err);
+      });
+
+    document.getElementById("predictForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!params) {
+        alert("Model parameters are still loading. Please try again in a second.");
+        return;
+      }
+
+      const processedFeatures = [];
+
+      params.num_cols.forEach((col, idx) => {
+        const rawVal = document.getElementById(col).value;
+        const parsed = parseFloat(rawVal);
+        const value = rawVal === "" || Number.isNaN(parsed) ? params.num_medians[idx] : parsed;
+        const scaled = (value - params.num_centers[idx]) / params.num_scales[idx];
+        processedFeatures.push(scaled);
+      });
+
+      params.cat_cols.forEach((col, idx) => {
+        const rawVal = document.getElementById(col).value;
+        const parsed = parseFloat(rawVal);
+        const value = rawVal === "" || Number.isNaN(parsed) ? params.cat_modes[idx] : parsed;
+        params.cat_categories[idx].forEach((categoryVal) => {
+          processedFeatures.push(value === categoryVal ? 1.0 : 0.0);
+        });
+      });
+
+      let z = params.intercept;
+      for (let i = 0; i < processedFeatures.length; i++) {
+        z += processedFeatures[i] * params.coef[i];
+      }
+
+      const prob = 1 / (1 + Math.exp(-z));
+      const pct = (prob * 100).toFixed(1);
+      const isHighRisk = prob >= 0.5;
+
+      const box = document.getElementById("resultBox");
+      box.style.display = "block";
+      box.className = "result " + (isHighRisk ? "high" : "low");
+      box.textContent = isHighRisk
+        ? `Higher Heart Disease Risk — Estimated Probability: ${pct}%`
+        : `Lower Heart Disease Risk — Estimated Probability: ${pct}%`;
+    });
+  </script>
+</body>
+</html>
