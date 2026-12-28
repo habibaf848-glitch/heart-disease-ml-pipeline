@@ -199,61 +199,63 @@
       Educational ML project trained on the UCI Heart Disease dataset. Not intended for medical diagnosis.
     </p>
   </div>
+    
+<script>
+  const form = document.getElementById("predictForm");
+  const box = document.getElementById("resultBox");
 
-  <script>
-    let params = null;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-    fetch("model_params.json")
-      .then((res) => res.json())
-      .then((data) => {
-        params = data;
-      })
-      .catch((err) => {
-        console.error("Failed to load model_params.json:", err);
+    const payload = {
+      age: Number(document.getElementById("age").value),
+      sex: document.getElementById("sex").value,
+      cp: document.getElementById("cp").value,
+      trestbps: Number(document.getElementById("trestbps").value),
+      chol: Number(document.getElementById("chol").value),
+      fbs: document.getElementById("fbs").value,
+      restecg: document.getElementById("restecg").value,
+      thalch: Number(document.getElementById("thalch").value),
+      exang: document.getElementById("exang").value,
+      oldpeak: Number(document.getElementById("oldpeak").value),
+      slope: document.getElementById("slope").value,
+      ca: Number(document.getElementById("ca").value),
+      thal: document.getElementById("thal").value,
+    };
+
+    box.style.display = "block";
+    box.className = "result";
+    box.textContent = "Predicting...";
+
+    try {
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
+      const data = await res.json();
 
-    document.getElementById("predictForm").addEventListener("submit", function (event) {
-      event.preventDefault();
-      if (!params) {
-        alert("Model parameters are still loading. Please try again in a second.");
+      if (!res.ok) {
+        box.className = "result high";
+        box.textContent = `Error ${res.status}: ${JSON.stringify(data.detail ?? data)}`;
         return;
       }
 
-      const processedFeatures = [];
+      const isHigh = data.prediction === 1;
+      const pct =
+        typeof data.probability_class_1 === "number"
+          ? (data.probability_class_1 * 100).toFixed(1)
+          : null;
 
-      params.num_cols.forEach((col, idx) => {
-        const rawVal = document.getElementById(col).value;
-        const parsed = parseFloat(rawVal);
-        const value = rawVal === "" || Number.isNaN(parsed) ? params.num_medians[idx] : parsed;
-        const scaled = (value - params.num_centers[idx]) / params.num_scales[idx];
-        processedFeatures.push(scaled);
-      });
-
-      params.cat_cols.forEach((col, idx) => {
-        const rawVal = document.getElementById(col).value;
-        const parsed = parseFloat(rawVal);
-        const value = rawVal === "" || Number.isNaN(parsed) ? params.cat_modes[idx] : parsed;
-        params.cat_categories[idx].forEach((categoryVal) => {
-          processedFeatures.push(value === categoryVal ? 1.0 : 0.0);
-        });
-      });
-
-      let z = params.intercept;
-      for (let i = 0; i < processedFeatures.length; i++) {
-        z += processedFeatures[i] * params.coef[i];
-      }
-
-      const prob = 1 / (1 + Math.exp(-z));
-      const pct = (prob * 100).toFixed(1);
-      const isHighRisk = prob >= 0.5;
-
-      const box = document.getElementById("resultBox");
-      box.style.display = "block";
-      box.className = "result " + (isHighRisk ? "high" : "low");
-      box.textContent = isHighRisk
-        ? `Higher Heart Disease Risk — Estimated Probability: ${pct}%`
-        : `Lower Heart Disease Risk — Estimated Probability: ${pct}%`;
-    });
+      box.className = `result ${isHigh ? "high" : "low"}`;
+      box.textContent = pct !== null
+        ? `${data.label} — Estimated Probability: ${pct}%`
+        : data.label;
+    } catch (err) {
+      box.className = "result high";
+      box.textContent = `Network error: ${err.message}`;
+    }
+  });
   </script>
 </body>
 </html>
