@@ -1,0 +1,10 @@
+scikit-learn>=1.3
+pandas
+numpy
+matplotlib
+seaborn
+joblib
+jupyter
+fastapi
+uvicorn
+pydantic
