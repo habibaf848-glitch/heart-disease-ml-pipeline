@@ -1,2 +1,2 @@
 [tool.vercel]
-entrypoint = "api_2:app"
+entrypoint = "api:app"
