@@ -6,11 +6,29 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from pathlib import Path
+from fastapi.responses import FileResponse, JSONResponse
+
 MODEL_PATH = "model.joblib"
 model = joblib.load(MODEL_PATH)
 
 app = FastAPI(title="Heart Disease Risk API", version="1.0.0")
 
+BASE_DIR = Path(__file__).resolve().parent
+
+@app.get("/", include_in_schema=False)
+def serve_index():
+    index_path = BASE_DIR / "index.html"
+    if index_path.exists():
+        return FileResponse(index_path)
+    return JSONResponse(
+        status_code=200,
+        content={
+            "message": "Heart Disease API is running",
+            "docs": "/docs",
+            "health": "/health",
+        },
+    )
 
 class PatientFeatures(BaseModel):
     age: float
