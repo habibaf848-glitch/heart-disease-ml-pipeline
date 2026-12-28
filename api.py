@@ -38,7 +38,7 @@ class PatientFeatures(BaseModel):
     chol: Optional[float] = None
     fbs: Optional[object] = None
     restecg: Optional[str] = None
-    thalch: Optional[float] = None
+    thalach: Optional[float] = None
     exang: Optional[object] = None
     oldpeak: Optional[float] = None
     slope: Optional[str] = None
